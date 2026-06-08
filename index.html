@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ระบบค่าน้ำหมู่บ้าน</title>
+    <style>
+        body {
+            font-family: Tahoma;
+            padding: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 5px;
+            text-align: center;
+        }
+        input {
+            width: 80px;
+        }
+        th {
+            background: #4CAF50;
+            color: white;
+        }
+        #totalRow {
+            font-weight: bold;
+            background: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>ระบบคำนวณค่าน้ำหมู่บ้าน</h2>
+    <p>ค่าน้ำหน่วยละ 6 บาท</p>
+
+    <table id="waterTable">
+        <thead>
+            <tr>
+                <th>ลำดับ</th>
+                <th>มิเตอร์เก่า</th>
+                <th>มิเตอร์ใหม่</th>
+                <th>ใช้น้ำ</th>
+                <th>ค่าน้ำ</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- แถวจะถูกสร้างด้วย JavaScript -->
+        </tbody>
+        <tfoot>
+            <tr id="totalRow">
+                <td colspan="3">รวมทั้งหมู่บ้าน</td>
+                <td id="totalUsed">0</td>
+                <td id="totalCost">0</td>
+            </tr>
+        </tfoot>
+    </table>
+
+    <script>
+        const tbody = document.querySelector("tbody");
+
+        for (let i = 1; i <= 250; i++) {
+            let row = `
+            <tr>
+                <td>${i}</td>
+                <td>
+                    <input type="number" class="old">
+                </td>
+                <td>
+                    <input type="number" class="new" oninput="calculate()">
+                </td>
+                <td class="used">0</td>
+                <td class="cost">0</td>
+            </tr>
+            `;
+            tbody.innerHTML += row;
+        }
+
+        function calculate() {
+            let totalUsed = 0;
+            let totalCost = 0;
+
+            const rows = tbody.querySelectorAll("tr");
+            rows.forEach(row => {
+                const oldMeter = Number(row.querySelector(".old").value);
+                const newMeter = Number(row.querySelector(".new").value);
+                let used = newMeter - oldMeter;
+                if (used < 0 || isNaN(used)) used = 0;
+
+                row.querySelector(".used").innerText = used;
+                row.querySelector(".cost").innerText = used * 6;
+
+                totalUsed += used;
+                totalCost += used * 6;
+            });
+
+            document.getElementById("totalUsed").innerText = totalUsed;
+            document.getElementById("totalCost").innerText = totalCost;
+        }
+    </script>
+
+</body>
+</html>
